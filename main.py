@@ -372,7 +372,7 @@ class FuelPrices:
         cursor = connection.cursor()
         create_database(cursor)
         params = [tuple(row[field] for field in FIELDS) for row in self.final]
-        cursor.executemany("INSERT INTO fuel_prices VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (station_id, fuel_type, collection_date) DO NOTHING", params)
+        cursor.executemany("INSERT INTO fuel_prices VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (station_id, fuel_type, collection_date) DO UPDATE SET is_latest_snapshot = excluded.is_latest_snapshot", params)
         connection.commit()
         connection.close()
 
