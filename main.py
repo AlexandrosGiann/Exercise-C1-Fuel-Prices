@@ -270,6 +270,12 @@ class FuelPrices:
                 self.final.extend(self.stations)
                 for f in self.final:
                     f["is_latest_snapshot"] = 1 if self.collection_date == f["collection_date"] else 0
+        elif os.path.exists(JSON_FILE):
+            with open(JSON_FILE, 'r', encoding="utf-8-sig") as f:
+                self.final = json.load(f)
+                self.final.extend(self.stations)
+                for f in self.final:
+                    f["is_latest_snapshot"] = 1 if self.collection_date == f["collection_date"] else 0
         else:
             self.final = self.stations.copy()
 
