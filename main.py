@@ -266,7 +266,7 @@ class FuelPrices:
         self.prices_average = sum([s["price_eur_per_litre"] for s in self.stations]) / len(self.stations)
         if os.path.exists(CSV_FILE):
             with open(CSV_FILE, 'r', encoding="utf-8-sig") as f:
-                self.final = [cr for cr in csv.DictReader(f)][1:]
+                self.final = [cr for cr in csv.DictReader(f)]
                 self.final.extend(self.stations)
                 for f in self.final:
                     f["is_latest_snapshot"] = 1 if self.collection_date == f["collection_date"] else 0
@@ -385,6 +385,8 @@ class FuelPrices:
             self.exportCSV()
 
 if __name__ == '__main__':
+    directory = Path(DATA_FOLDER)
+    directory.mkdir(parents=True, exist_ok=True)
     if len(sys.argv) > 1:
         if len(sys.argv) == 2 and (sys.argv[1] == "-h" or sys.argv[1] == "help" or sys.argv == "?"):
             print("""Arguments:
@@ -393,15 +395,9 @@ if __name__ == '__main__':
         -e: selects format for exporting the data, currently CSV, JSON and SQLite3
     """)
         fuel_prices = FuelPrices()
-        fuel_prices.calculate()
-        print("Min: " + str(fuel_prices.min_price))
-        print("Max: " + str(fuel_prices.max_price))
-        print("Average: " + str(fuel_prices.prices_average))
-        print("Difference:" + str(fuel_prices.prices_difference))
-        print("Savings when buying 50 litres:"+ str(fuel_prices.prices_difference * 50))
         for i in range(len(sys.argv)):
             if sys.argv[i] == "-i":
-                ind = int(sys.argv[i+1])
+                fuel_prices.ind = int(sys.argv[i+1])
             if sys.argv[i] == "-e":
                 if sys.argv[i+1].lower() == "json":
                     fuel_prices.export_json = True
@@ -409,6 +405,12 @@ if __name__ == '__main__':
                     fuel_prices.export_csv = True
                 if sys.argv[i+1].lower() == "sqlite" or sys.argv[i+1].lower() == "sqlite3":
                     fuel_prices.export_sqlite = True
+        fuel_prices.calculate()
+        print("Min: " + str(fuel_prices.min_price))
+        print("Max: " + str(fuel_prices.max_price))
+        print("Average: " + str(fuel_prices.prices_average))
+        print("Difference:" + str(fuel_prices.prices_difference))
+        print("Savings when buying 50 litres:"+ str(fuel_prices.prices_difference * 50))
         fuel_prices.exportResults()
         
     else:
