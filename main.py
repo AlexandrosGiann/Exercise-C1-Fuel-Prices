@@ -23,14 +23,14 @@ params = [{
             "idsTiposComb": 3201,
             "idDistrito": 6,
             "idsMunicipios": 75,
-            "qtdPorPagina": 50,
+            "qtdPorPagina": 10,
             "pagina": 1,
         },
           {
         "fuel": "gasoline_95",
         "district": "Coimbra",
         "municipality":"Coimbra",
-        "limit":50,
+        "limit":10,
         "page":1
 }
 ]
@@ -112,7 +112,7 @@ def get_fuel_prices(source_index):
         total = int(total)
         if len(stations) >= total:
             return stations
-        parms[conds[0]] += 1
+        parms[conds[source_index][0]] += 1
 
 # ==============================
 # CREATE DATABASE
