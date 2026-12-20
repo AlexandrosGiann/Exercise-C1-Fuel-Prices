@@ -242,6 +242,7 @@ cleaning_functions = [clean_dgeg_data, clean_apiaberta_data]
 class FuelPrices:
     def __init__(self):
         self.ind = 0
+        self.indVar = None
         self.stations = []
         self.min_price = 0
         self.max_price = 0
@@ -397,6 +398,16 @@ class FuelPrices:
         if self.export_csv:
             self.exportCSV()
 
+    def updateInd(self):
+        self.ind = self.indVar.get()
+
+    def setTkRadioButtons(self):
+        self.indVar = tk.IntVar()
+        source1RB = tk.Radiobutton(wn, text="https://precoscombustiveis.dgeg.gov.pt", command=self.updateInd, variable=self.indVar, value=0)
+        source1RB.place(x=200, y=30)
+        source1RB = tk.Radiobutton(wn, text="https://api.apiaberta.pt/", command=self.updateInd, variable=self.indVar, value=1)
+        source1RB.place(x=200, y=60)
+
 if __name__ == '__main__':
     directory = Path(DATA_FOLDER)
     directory.mkdir(parents=True, exist_ok=True)
@@ -454,6 +465,7 @@ if __name__ == '__main__':
                   fg="light green"
         )
         calculate_button.place(x=10, y=50)
+        fuel_prices.setTkRadioButtons()
         wn.mainloop()
         # print(json.dumps(cleaning_functions[ind](get_fuel_prices(ind)), indent=4))
     #for i in range(len(SOURCES)):
