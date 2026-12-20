@@ -86,8 +86,9 @@ def request_page(source_index, params):
 def get_fuel_prices(source_index):
     stations = []
     seen_pages = set()
+    parms = params.copy()[source_index]
+    parms[conds[source_index][0]] = 1
     while True:
-        parms = params[source_index]
         data = request_page(source_index, parms)
         if source_index == 0:
             if not data.get("status"):
@@ -260,8 +261,10 @@ class FuelPrices:
     def calculate(self):
         self.collection_date = datetime.now(timezone.utc).isoformat(timespec="microseconds")
         self.stations = cleaning_functions[self.ind](get_fuel_prices(self.ind), self.collection_date)
-        self.min_price = self.stations[0]["price_eur_per_litre"]
-        self.max_price = self.stations[-1]["price_eur_per_litre"]
+        self.min_price = min(self.stations, key=lambda x: x["price_eur_per_litre"])["price_eur_per_litre"]
+        self.max_price = max(self.stations, key=lambda x: x["price_eur_per_litre"])["price_eur_per_litre"]
+        # self.min_price = self.stations[0]["price_eur_per_litre"]
+        # self.max_price = self.stations[-1]["price_eur_per_litre"]
         self.prices_difference = self.max_price - self.min_price
         self.prices_average = sum([s["price_eur_per_litre"] for s in self.stations]) / len(self.stations)
         if os.path.exists(CSV_FILE):
@@ -276,6 +279,16 @@ class FuelPrices:
                 self.final.extend(self.stations)
                 for f in self.final:
                     f["is_latest_snapshot"] = 1 if self.collection_date == f["collection_date"] else 0
+        elif os.path.exists(DATABASE):
+            connection = sqlite3.connect(DATABASE)
+            cursor = connection.cursor()
+            cursor.execute(f"SELECT * FROM fuel_prices")
+            rows = cursor.fetchall()
+            self.final = [dict(zip(FIELDS, row)) for row in rows]
+            self.final.extend(self.stations)
+            for f in self.final:
+                f["is_latest_snapshot"] = 1 if self.collection_date == f["collection_date"] else 0
+            connection.close()
         else:
             self.final = self.stations.copy()
 
